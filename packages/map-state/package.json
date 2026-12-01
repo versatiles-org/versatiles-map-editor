@@ -61,11 +61,11 @@
     "node": ">=18"
   },
   "devDependencies": {
-    "@maplibre/maplibre-gl-style-spec": "^26.6.0",
+    "@maplibre/maplibre-gl-style-spec": "^27.0.0",
     "@versatiles/style": "^9.1.0"
   },
   "peerDependencies": {
-    "@maplibre/maplibre-gl-style-spec": "^26.6.0",
+    "@maplibre/maplibre-gl-style-spec": "^27.0.0",
     "@versatiles/style": "^9.1.0"
   },
   "peerDependenciesMeta": {
