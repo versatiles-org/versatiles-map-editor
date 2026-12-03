@@ -690,24 +690,25 @@ test('the preview of the share dialog shows the frame completely in all three as
 	await page.getByRole('button', { name: /^Share/ }).click();
 	const dialog = page.getByRole('dialog', { name: 'Share or embed the map' });
 	/** Where the frame is in the preview, and the size of the preview, once its map is ready. */
-	const inPreview = async () => {
-		const preview = page.frames().find((f) => f.url().includes('/view/#'));
-		if (!preview) return undefined;
-		// undefined while the preview loads again, e.g. for another aspect ratio
-		return preview
-			.evaluate(([west, south, east, north]) => {
-				const map = (window as unknown as { map?: { project(p: [number, number]): { x: number; y: number } } }).map;
-				if (!map || !(window as unknown as { mapReady?: boolean }).mapReady) return undefined;
-				const topLeft = map.project([west, north]);
-				const bottomRight = map.project([east, south]);
-				return {
-					...{ left: topLeft.x, top: topLeft.y, right: bottomRight.x, bottom: bottomRight.y },
-					width: innerWidth,
-					height: innerHeight
-				};
-			}, frame)
-			.catch(() => undefined);
-	};
+	// Read through the editor's page, not in the frame of the preview: after the preview loads again,
+	// Firefox sometimes never tells Playwright about its new page, and an evaluation there never ends.
+	const inPreview = () =>
+		page.evaluate(([west, south, east, north]) => {
+			const iframe = document.querySelector<HTMLIFrameElement>('iframe[title=preview]');
+			const preview = iframe?.contentWindow as
+				| (Window & { map?: { project(p: [number, number]): { x: number; y: number } }; mapReady?: boolean })
+				| null
+				| undefined;
+			// undefined while the preview loads again, e.g. for another aspect ratio
+			if (!preview?.map || !preview.mapReady) return undefined;
+			const topLeft = preview.map.project([west, north]);
+			const bottomRight = preview.map.project([east, south]);
+			return {
+				...{ left: topLeft.x, top: topLeft.y, right: bottomRight.x, bottom: bottomRight.y },
+				width: preview.innerWidth,
+				height: preview.innerHeight
+			};
+		}, frame);
 	for (const ratio of ['Horizontal', 'Square', 'Vertical']) {
 		await dialog.getByRole('radio', { name: ratio }).check({ force: true });
 		// the frame is inside the preview, and fills its width or its height
