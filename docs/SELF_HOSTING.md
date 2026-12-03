@@ -172,7 +172,7 @@ all of this; see the [VersaTiles documentation](https://docs.versatiles.org) for
 
 The address search uses the API of [Photon](https://github.com/komoot/photon): the editor asks
 `<geocoder>?q=…` and expects GeoJSON features. VersaTiles runs one at `geocode.versatiles.org`; the
-[photon-stack](https://github.com/versatiles-org/photon-stack) sets up your own. On another domain
+[photon-stack](https://github.com/versatiles-org/photon-stack) has the Docker image to run your own. On another domain
 than the editor, it must allow requests from the editor's pages (CORS).
 
 ## Privacy
