@@ -94,7 +94,9 @@ test('the share dialog makes links of the configured form, and keeps the hash in
 	// the bar of what the link holds measures the map, wherever it is in the link
 	await expect(dialog.getByRole('img', { name: /^The link holds:/ })).toHaveAttribute('aria-label', /Labels \d+ %/);
 
-	// the link opens the map
+	// the link opens the map, once the preview of the dialog has loaded: Firefox cannot stop routing
+	// at the end of the test if a request of a removed frame was routed
+	await waitForMapIsReady(page, { count: 2 });
 	await page.goto(link.href);
 	await waitForMapIsReady(page);
 	await waitForMapIsIdle(page);
