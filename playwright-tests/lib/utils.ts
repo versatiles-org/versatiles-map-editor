@@ -332,8 +332,8 @@ export async function waitForMapIsReady(
 		return ready;
 	};
 	const start = Date.now();
-	while ((await readyMaps()) < count) {
-		if (Date.now() - start > timeout) throw new Error(`Only ${await readyMaps()} of ${count} maps are ready`);
+	for (let ready = await readyMaps(); ready < count; ready = await readyMaps()) {
+		if (Date.now() - start > timeout) throw new Error(`Only ${ready} of ${count} maps are ready`);
 		await page.waitForTimeout(50);
 	}
 }

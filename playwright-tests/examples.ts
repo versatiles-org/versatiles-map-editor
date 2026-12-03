@@ -68,7 +68,9 @@ for (const name of EXAMPLES) {
 		test('shared as a link, in the viewer', async ({ page }) => {
 			await page.setViewportSize({ width: 500, height: 500 });
 			await page.goto('/#' + encodeState(state));
-			await waitForMapIsReady(page);
+			// satellite imagery on terrain: Firefox in CI renders it on the CPU, where loading took
+			// about 30 s, as in viewer.ts
+			await waitForMapIsReady(page, { timeout: state.meta?.background?.terrain ? 60_000 : undefined });
 			// the legend, unless the map hides it in the viewer
 			const items = page.getByRole('list', { name: 'Legend' }).getByRole('listitem');
 			if (state.meta?.viewer?.legend === 'none') await expect(items).toHaveCount(0);
