@@ -242,6 +242,11 @@ const expectedConsoleMessages = new WeakMap<Page, RegExp[]>();
 // cancels, or that fail when the routes of the request cache are removed) is not the test's
 const finishedPages = new WeakSet<Page>();
 
+/** Console messages that the test triggers on purpose, which are not printed. */
+export function expectConsoleMessages(page: Page, patterns: RegExp[]): void {
+	expectedConsoleMessages.get(page)?.push(...patterns);
+}
+
 /** The test of the page is over: its console messages from now on are not printed. */
 export function finishConsoleMessages(page: Page): void {
 	finishedPages.add(page);
@@ -320,7 +325,7 @@ export async function waitForMapIsReady(
 		timeout = 30_000
 	}: { count?: number; expectedMessages?: RegExp[]; timeout?: number } = {}
 ): Promise<void> {
-	expectedConsoleMessages.get(page)?.push(...expectedMessages);
+	expectConsoleMessages(page, expectedMessages);
 	const readyMaps = async () => {
 		let ready = 0;
 		for (const frame of page.frames()) {

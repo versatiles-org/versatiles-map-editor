@@ -106,6 +106,8 @@
 	const symbolLibrary = new SymbolLibrary();
 	setSymbolLibrary(symbolLibrary);
 	let triggeredMapReady = $state(false);
+	// The browser cannot draw the map, e.g. with WebGL turned off. The page explains it, instead of failing.
+	let noWebGL = $state(false);
 
 	/** The padding of the map, which centers its content in the part that the bars leave free. */
 	function mapPadding({ top, right, bottom, left }: Insets): Required<maplibre.PaddingOptions> {
@@ -137,7 +139,7 @@
 	});
 
 	// until the map has loaded for the first time, and while a map from a link or file loads
-	const loading = $derived(!triggeredMapReady || mapDocument?.loading === true);
+	const loading = $derived(!noWebGL && (!triggeredMapReady || mapDocument?.loading === true));
 	// the height of the hint at the top of the map, under which the controls of the top corners start
 	let hintHeight = $state(0);
 	const hintOffset = $derived(hint === undefined ? 0 : hintHeight + MAP_PADDING);
@@ -389,13 +391,21 @@
 		maplibre.setWorkerUrl(maplibreWorkerUrl);
 
 		// The map starts without a style; map_document sets the actual map style.
-		map = new maplibre.Map({
-			container,
-			renderWorldCopies: false,
-			maxPitch: MAX_PITCH,
-			attributionControl: false,
-			fadeDuration: 0
-		});
+		try {
+			map = new maplibre.Map({
+				container,
+				renderWorldCopies: false,
+				maxPitch: MAX_PITCH,
+				attributionControl: false,
+				fadeDuration: 0
+			});
+		} catch (error) {
+			// without WebGL 2; any other error still fails the page
+			if (!(error instanceof maplibre.GPUInitializationError)) throw error;
+			console.error(error);
+			noWebGL = true;
+			return;
+		}
 		symbolLibrary.map = map;
 
 		void onMapInit(map);
@@ -462,6 +472,17 @@
 >
 	<div class="container">
 		<div class="map" bind:this={container}></div>
+		{#if noWebGL}
+			<div class="no-webgl" role="alert">
+				<p><strong>This map cannot be shown.</strong></p>
+				<p>It needs WebGL 2, which this browser does not support or has turned off.</p>
+				<p>
+					<a href="https://wiki.openstreetmap.org/wiki/This_map_requires_WebGL" target="_blank" rel="noopener">
+						How to turn on WebGL
+					</a>
+				</p>
+			</div>
+		{/if}
 	</div>
 	{#if loading}
 		<LoadingIndicator right={covered.right} />
@@ -662,6 +683,31 @@
 		:global(.maplibregl-ctrl-bottom-right) {
 			right: var(--covered-right);
 			bottom: var(--covered-bottom);
+		}
+	}
+
+	/* instead of the map, which the browser cannot draw */
+	.no-webgl {
+		position: absolute;
+		inset: 0;
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		justify-content: center;
+		gap: var(--space-2);
+		padding: var(--space-5);
+		background: var(--color-bg);
+		color: var(--color-text);
+		font-family: var(--font-family);
+		font-size: var(--font-size-md);
+		text-align: center;
+
+		p {
+			margin: 0;
+		}
+
+		a {
+			color: var(--color-accent-line);
 		}
 	}
 

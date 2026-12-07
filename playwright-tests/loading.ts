@@ -1,7 +1,14 @@
 import { readFileSync } from 'fs';
 import { expect, test } from './lib/test.js';
 import { encodeState, type MapState } from '../packages/map-state/src/index.js';
-import { drawnElements, storedState, trackServerRequests, waitForMapIsReady, sidebar } from './lib/utils.js';
+import {
+	drawnElements,
+	expectConsoleMessages,
+	storedState,
+	trackServerRequests,
+	waitForMapIsReady,
+	sidebar
+} from './lib/utils.js';
 
 const mapUrl =
 	'/#oSqAAAIAniYwRbIEOHuiK5hDOIaioOCaCSQcUZcpUO11nwbzxrkTgeG3mcGsydKj-JlSD0f4q9q5QqOcmY6iBPCRIdOxCAtOGtIdiCDYBAWHasTq1Jg';
@@ -209,6 +216,29 @@ test('a loading indicator shows until the map has loaded', async ({ page }) => {
 	await waitForMapIsReady(page);
 	await expect(page.getByText('Loading map…')).toHaveCount(0);
 });
+
+for (const path of ['/', '/view/']) {
+	test(`without WebGL, ${path} explains why it shows no map`, { tag: '@cross-browser' }, async ({ page }) => {
+		// as with WebGL turned off, e.g. in Firefox's settings: the browser gives no WebGL 2 context
+		await page.addInitScript(() => {
+			const getContext = HTMLCanvasElement.prototype.getContext;
+			HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement, type: string, ...rest: unknown[]) {
+				return type === 'webgl2' ? null : getContext.call(this, type, ...(rest as []));
+			} as typeof getContext;
+		});
+		expectConsoleMessages(page, [/^GPUInitializationError/]);
+		const pageErrors: Error[] = [];
+		page.on('pageerror', (error) => pageErrors.push(error));
+
+		await page.goto(path + mapUrl.slice(1));
+		const message = page.getByRole('alert').filter({ hasText: 'This map cannot be shown.' });
+		await expect(message).toBeVisible();
+		await expect(message).toContainText('WebGL 2');
+		await expect(message.getByRole('link', { name: 'How to turn on WebGL' })).toBeVisible();
+		await expect(page.getByText('Loading map…')).toHaveCount(0);
+		expect(pageErrors).toStrictEqual([]);
+	});
+}
 
 test('the editor and the viewer name their version', async ({ page }) => {
 	const { version } = JSON.parse(readFileSync('package.json', 'utf-8')) as { version: string };
