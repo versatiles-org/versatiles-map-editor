@@ -17,8 +17,10 @@ const chromiumArgs = [...gpuArgs, '--disable-features=LocalNetworkAccessChecks']
 // files, scrolling and rendering. CI, and ALL_TESTS=1 (npm run test-playwright-all), run all of them.
 const allTests = !!process.env.CI || !!process.env.ALL_TESTS;
 
-// Whether the machine is busy before the tests start: its load in the last minute exceeds its cores
-const busy = os.loadavg()[0] > os.availableParallelism();
+// Whether the machine is busy before the tests start: its load in the last five minutes exceeds its
+// cores. Not the last minute: "npm run check" runs Vitest with a thread per core right before, which
+// pushed that average over the cores (from 10.7 to 16.0 on 14 cores) and so the tests onto 1 worker.
+const busy = os.loadavg()[1] > os.availableParallelism();
 
 export default defineConfig({
 	webServer: {
@@ -32,9 +34,9 @@ export default defineConfig({
 	},
 	// Parallel browsers compete for rendering, so each test gets slower with more workers. Locally
 	// on macOS (GPU rendering), 4 workers still finish a third faster than 2; 6 are not faster.
-	// CI runners have fewer cores, and Linux renders on the CPU, so they keep 2. A machine that is
-	// already busy (more waiting work than cores, e.g. other test runs) also gets 2: with 4, the
-	// starved browsers ran into the test timeout at random steps.
+	// CI runners have fewer cores and are several times slower, so each job there runs one test after
+	// the other. A machine that is already busy (more waiting work than cores, e.g. other test runs) also
+	// gets 1: with 4, the starved browsers ran into the test timeout at random steps.
 	workers: !process.env.CI && !busy ? 4 : 1,
 	timeout: 60_000,
 	// In CI: a forgotten test.only fails the run, a failed test gets one more try, and the results
