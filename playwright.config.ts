@@ -42,10 +42,12 @@ export default defineConfig({
 	forbidOnly: !!process.env.CI,
 	retries: process.env.CI ? 1 : 0,
 	reporter: process.env.CI ? [['github'], ['list'], ['html', { open: 'never' }]] : 'list',
-	// In CI, the jobs share the tests one by one, not file by file, so each job has about the same
-	// work: the files are of very different sizes (see the matrix of ci.yml). With the one worker of
-	// a job there, the tests still run one after the other.
-	fullyParallel: !!process.env.CI,
+	// Tests are handed out one by one, not file by file, because the files are of very different
+	// sizes: locally, the workers then finish together, where one used to keep running with a large
+	// file long after the others. In CI, the jobs share the tests the same way, so each job has about
+	// the same work (see the matrix of ci.yml). With the one worker of a job there, the tests still
+	// run one after the other.
+	fullyParallel: true,
 	testDir: 'playwright-tests',
 	testMatch: /\.ts$/,
 	testIgnore: ['**/lib/**'],
