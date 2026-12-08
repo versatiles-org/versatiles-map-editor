@@ -5,6 +5,31 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [4.3.3] - 2026-12-08
+
+### Bug Fixes
+
+- **map-state:** strip trailing slashes of the tile server without a regular expression ([379e74c](https://github.com/versatiles-org/versatiles-map-editor/commit/379e74c081a2fc734ddea498538faf235849351b))
+- **deps:** update maplibre-gl to 6.20.0 and other dependencies ([c176409](https://github.com/versatiles-org/versatiles-map-editor/commit/c1764091cbd9bb46845122d08c03ddd41b4316cf))
+- **deps:** update @sveltejs/vite-plugin-svelte to 7.3.3 and prettier to 3.10.2 ([c29df0d](https://github.com/versatiles-org/versatiles-map-editor/commit/c29df0d406373f17204a8abe999f23f98d7c0dd3))
+- explain a missing WebGL instead of showing error 500 ([661e455](https://github.com/versatiles-org/versatiles-map-editor/commit/661e4550bbfa1bbe9ffceb07b5620c6637153a10))
+
+### Documentation
+
+- photon-stack has the Docker image to run your own geocoder ([c205207](https://github.com/versatiles-org/versatiles-map-editor/commit/c2052076c3b98247dbdb63253d00131c45eca8bd))
+
+### Tests
+
+- **playwright:** wait longer for examples on terrain in Firefox ([4271d36](https://github.com/versatiles-org/versatiles-map-editor/commit/4271d36b225be22d914285c90518ce1660b3f0ef))
+- **playwright:** wait for the share dialog's preview before leaving the page, which broke routing in Firefox ([9ce0ed3](https://github.com/versatiles-org/versatiles-map-editor/commit/9ce0ed3120cbb5d6747ef890533544244bb127f7))
+- **playwright:** read the share dialog's preview through the editor's page, since Firefox can lose the reloaded frame ([fa6fabd](https://github.com/versatiles-org/versatiles-map-editor/commit/fa6fabd275ae22e1ae40bf7879faf21caa5cd1e2))
+- **playwright:** hand out tests one by one locally too, so the workers finish together ([bc8b89e](https://github.com/versatiles-org/versatiles-map-editor/commit/bc8b89e9de4dd2af6375b4823b11cdf8c22a5d82))
+- **playwright:** judge a busy machine by the five-minute load, which the check's own Vitest run hardly raises ([c34c335](https://github.com/versatiles-org/versatiles-map-editor/commit/c34c3356365409290b17b0b8704423c8c6714606))
+
+### Chores
+
+- **deps:** update dependencies to latest versions ([ad1d9f9](https://github.com/versatiles-org/versatiles-map-editor/commit/ad1d9f9da4d623fc23b840632f1f748b3e1bf6a4))
+
 ## [4.3.2] - 2026-11-26
 
 ### Bug Fixes
