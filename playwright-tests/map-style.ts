@@ -72,9 +72,9 @@ test('a server builds the style of a map as the viewer draws it', async ({ page 
 			const state = decodeState(link);
 			await page.goto('about:blank');
 			await page.goto('/view/#' + link);
-			// satellite imagery on terrain, tilted (Mont Blanc): Firefox in CI renders it on the CPU,
-			// where loading takes more than 30 s
-			await waitForMapIsReady(page, { timeout: 60_000 });
+			// satellite imagery on terrain, tilted (Mont Blanc): both browsers in CI render it on the CPU,
+			// where loading can take more than 60 s
+			await waitForMapIsReady(page, { timeout: 120_000 });
 			const shown = await page.evaluate(() => {
 				const style = (window as unknown as MapWindow).map.getStyle();
 				const sources = Object.fromEntries(
