@@ -68,7 +68,10 @@ export default defineConfig({
 	projects: [
 		{
 			name: 'chromium',
-			use: { ...devices['Desktop Chrome'], launchOptions: { args: chromiumArgs } }
+			use: { ...devices['Desktop Chrome'], launchOptions: { args: chromiumArgs } },
+			// CI runs Chromium on Linux, where it renders on the CPU too: the slowest tests take 40 s on
+			// 4 fast cores, too close to the 60 s of a test
+			...(process.env.CI && process.platform === 'linux' ? { timeout: 120_000 } : {})
 		},
 		{
 			name: 'firefox',

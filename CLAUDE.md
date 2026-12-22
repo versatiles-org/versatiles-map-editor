@@ -124,6 +124,6 @@ Other release facts:
 
 - Vitest can print all tests as passed and still fail on unhandled errors, for example from a Svelte `$effect`.
 - Unit tests use the MapLibre mock in `src/lib/__mocks__/map.ts`. New code calling a new `Map` method needs it added there.
-- Headless Firefox on Linux has no WebGL, so CI runs Playwright on macOS. Tag a new test `@cross-browser` if browsers may differ in what it checks (input, dialogs, focus, clipboard, files, scrolling, rendering).
+- Headless Firefox on Linux has no WebGL, so CI runs Firefox on macOS and only Chromium on Linux. Tag a new test `@cross-browser` if browsers may differ in what it checks (input, dialogs, focus, clipboard, files, scrolling, rendering).
 - A screenshot right after a state change can catch a 0.1 s transition and show a wrong color. Wait before judging colors.
 - The `v1.x` and `v2.x` tags come from `node-versatiles-svelte` and are not editor releases.

@@ -93,7 +93,7 @@ Firefox runs only the tests tagged `@cross-browser`: input, dialogs and focus, c
 scrolling and rendering. Tag a new test like this if the browsers may differ in what it checks.
 
 Headless Firefox on Linux cannot create a WebGL context, so MapLibre never renders there and
-every Firefox test times out. That is why CI runs the Playwright tests on macOS.
+every Firefox test times out. That is why CI runs the Firefox tests on macOS, and only the Chromium tests on Linux.
 
 ### Documentation
 
