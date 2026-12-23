@@ -51,6 +51,15 @@ jobs:
       - name: Build the API documentation of the package
         run: npm run doc-api
 
+      # GitHub Pages has the state of main, so search engines should list the released editor instead.
+      # Only here, not in the source: releases must not have this tag, as others host them too. Only
+      # the page of the editor gets it. "grep" fails the job if the tag was not added.
+      - name: Name the released editor as the canonical page
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        run: |
+          sed -i 's#<meta charset="utf-8" />#&<link rel="canonical" href="https://tiles.versatiles.org/editor/" />#' build/index.html
+          grep -q '<link rel="canonical"' build/index.html
+
       # The site of GitHub Pages, as built and tested here, with the API documentation: of a push to
       # main, or a run by hand on main. The job "deploy" publishes it once all tests have passed.
       - name: Upload the site for GitHub Pages

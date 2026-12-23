@@ -212,7 +212,9 @@ A missing file leaves the defaults. An invalid field gets its default, so one mi
 
 ## Versions
 
-Every change on `main` is deployed to GitHub Pages once CI has passed. For running the editor on
+Every change on `main` is deployed to [GitHub Pages](https://versatiles.org/versatiles-map-editor/) once
+CI has passed. The latest release runs at <https://tiles.versatiles.org/editor/>, which the page on
+GitHub Pages names as its canonical address for search engines. For running the editor on
 another web server, it has releases: each is a ZIP archive of the build on the
 [releases page](https://github.com/versatiles-org/versatiles-map-editor/releases), with the notes of
 its changes, and the same build as the npm package
